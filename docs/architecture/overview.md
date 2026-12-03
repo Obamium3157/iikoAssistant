@@ -112,7 +112,7 @@ C4Component
     
     Container_Boundary(backend, "Backend") {
         Component(api, "API Layer", "HTTP API" , "Принимает запросы от фронтенда и возвращает ответы")
-        Component(auth, "Authentification", "Module", "Аутентификация, F2A, управление пользовательскими сессиями")
+        Component(auth, "Authentification", "Module", "Аутентификация, 2FA, управление пользовательскими сессиями")
         Component(config, "Account & Configuration", "Module", "Учетная запись, настройки и учетные данные iiko")
         Component(dispatcher, "Request Dispatcher", "Module", "Проверка и определение пользовательских запросов, выбор аналитического сценария")
         Component(scenarios, "Scenario Engine", "Module", "Выполнение предопределенных аналитических сценариев")
