@@ -56,3 +56,94 @@ flowchart TB
 в резервные копии не включаются.
 
 История диалогов хранится исключительно в локальном хранилище браузера пользователя.
+
+## C4 диаграмма
+
+```mermaid
+C4Context
+    title Context
+    
+    Person(owner, "Владелец заведения", "Основной пользователь приложения")
+    Person(admin, "Администратор приложения", "Обслуживает серверную инфраструктуру")
+    
+    System(app, "iikoAssistant", "Веб-приложение для получения бизнес-аналитики из iiko")
+    
+    System_Ext(iiko, "Система учета; источник бизнес-данных")
+    System_Ext(email, "Отправка кодов подтверждения и писем восстановления пароля")
+    System_Ext(llm, "LLM Service", "Обработка запросов на естественном языке и формирование аналитических выводов")
+    
+    Rel(owner, app, "Использует для получения аналитики", "HTTPS")
+    Rel(app, iiko, "Получает бизнес-данные", "API")
+    Rel(app, email, "Отправляет письма", "API")
+    Rel(app, llm, "Передает данные для AI-обработки", "API")
+    
+    Rel(admin, app, "Выполняет административное управление", "Защищенный механизм")
+```
+
+```mermaid
+C4Container
+    title Container
+    
+    Person(owner, "Владелец заведения", "Основной пользователь")
+    
+    System_Boundary(app, "iikoAssistant") {
+        Container(web, "Веб-приложение", "Интерфейс пользователя,<br/>навигация по сценариям,<br/>отображение результатов")
+        ContainerDb(localDb, "Хранилище браузера", "Локальное хранилище", "История диалогов и результат запросов")
+        Container(backend, "Бэкенд", "Модульный монолит", "Обработка запросов,<br/>аналитические сценарии,<br/>интеграции и бизнес-логика")
+        ContainerDb(serverDb, "БД приложения", "Серверная БД", "Учетная запись, настройки,<br/>зашифрованные учетные данные iiko,<br/>данные сессий и служебная информация")
+    }
+    
+    System_Ext(iiko, "iiko API", "Источник бизнес-данных")
+    System_Ext(email, "Email Service", "Отправка электронных писем")
+    System_Ext(llm, "LLM Service", "AI-обработка запросов")
+    
+    Rel(owner, web, "Работает с приложением", "HTTPS")
+    Rel(web, backend, "Отправляет запросы и получает результаты", "HTTPS / API")
+    Rel(web, localDb, "Сохраняет и загружает историю диалогов")
+    Rel(backend, serverDb, "Читает и сохраняет служебные данные")
+    Rel(backend, iiko, "Получает бизнес-данные", "API")
+    Rel(backend, email, "Отправляет письма", "API")
+    Rel(backend, llm, "Передает запросы на AI-обработку", "API")
+```
+
+```mermaid
+C4Component
+    title Component
+    
+    Container_Boundary(backend, "Backend") {
+        Component(api, "API Layer", "HTTP API" , "Принимает запросы от фронтенда и возвращает ответы")
+        Component(auth, "Authentification", "Module", "Аутентификация, F2A, управление пользовательскими сессиями")
+        Component(config, "Account & Configuration", "Module", "Учетная запись, настройки и учетные данные iiko")
+        Component(dispatcher, "Request Dispatcher", "Module", "Проверка и определение пользовательских запросов, выбор аналитического сценария")
+        Component(scenarios, "Scenario Engine", "Module", "Выполнение предопределенных аналитических сценариев")
+        Component(analytics, "Module", "Преобразование, агрегация и расчет бизнес-показателей")
+        Component(iikoClient, "iiko integration", "Module", "Взаимодействие с API iiko и преобразование полученных данных")
+        Component(emailClient, "Email Integration", "Module", "Взаимодействие с сервисом электронной почты")
+        Component(diagnostics, "Logging & Diagnostics", "Module", "Техническое логирование, диагностика и аудит")
+    }
+
+    ContainerDb(db, "Application Database", "Server Database", "Учетная запись, настройки, зашифрованные данные для входа и данные сессий")
+
+    System_Ext(iiko, "iiko API", "Источник бизнес-данных")
+    System_Ext(email, "Email Service", "Отправка писем")
+
+    Rel(api, auth, "Передает запросы аутентификации")
+    Rel(api, dispatcher, "Передает пользовательские команды")
+
+    Rel(auth, config, "Получает данные учетной записи")
+    Rel(auth, emailClient, "Запрашивает отправку кодов и писем")
+
+    Rel(dispatcher, scenarios, "Передает выбранный сценарий")
+    Rel(scenarios, analytics, "Передает данные для обработки")
+    Rel(scenarios, iikoClient, "Запрашивает необходимые данные")
+
+    Rel(iikoClient, iiko, "API-запросы и ответы")
+    Rel(emailClient, email, "Отправка сообщений")
+
+    Rel(config, db, "Читает и сохраняет настройки")
+    Rel(auth, db, "Работает с учетными данными и сессиями")
+
+    Rel(api, diagnostics, "Передает технические события")
+    Rel(scenarios, diagnostics, "Передает сведения о выполнении")
+    Rel(iikoClient, diagnostics, "Передает сведения об ошибках")
+```
