@@ -69,12 +69,10 @@ C4Context
     System(app, "iikoAssistant", "Веб-приложение для получения бизнес-аналитики из iiko")
     
     System_Ext(iiko, "Система учета; источник бизнес-данных")
-    System_Ext(email, "Отправка кодов подтверждения и писем восстановления пароля")
     System_Ext(llm, "LLM Service", "Обработка запросов на естественном языке и формирование аналитических выводов")
     
     Rel(owner, app, "Использует для получения аналитики", "HTTPS")
     Rel(app, iiko, "Получает бизнес-данные", "API")
-    Rel(app, email, "Отправляет письма", "API")
     Rel(app, llm, "Передает данные для AI-обработки", "API")
     
     Rel(admin, app, "Выполняет административное управление", "Защищенный механизм")
@@ -94,7 +92,6 @@ C4Container
     }
     
     System_Ext(iiko, "iiko API", "Источник бизнес-данных")
-    System_Ext(email, "Email Service", "Отправка электронных писем")
     System_Ext(llm, "LLM Service", "AI-обработка запросов")
     
     Rel(owner, web, "Работает с приложением", "HTTPS")
@@ -102,7 +99,6 @@ C4Container
     Rel(web, localDb, "Сохраняет и загружает историю диалогов")
     Rel(backend, serverDb, "Читает и сохраняет служебные данные")
     Rel(backend, iiko, "Получает бизнес-данные", "API")
-    Rel(backend, email, "Отправляет письма", "API")
     Rel(backend, llm, "Передает запросы на AI-обработку", "API")
 ```
 
@@ -112,7 +108,7 @@ C4Component
     
     Container_Boundary(backend, "Backend") {
         Component(api, "API Layer", "HTTP API" , "Принимает запросы от фронтенда и возвращает ответы")
-        Component(auth, "Authentification", "Module", "Аутентификация, 2FA, управление пользовательскими сессиями")
+        Component(auth, "Authentification", "Module", "Аутентификация, управление пользовательскими сессиями")
         Component(config, "Account & Configuration", "Module", "Учетная запись, настройки и учетные данные iiko")
         Component(dispatcher, "Request Dispatcher", "Module", "Проверка и определение пользовательских запросов, выбор аналитического сценария")
         Component(scenarios, "Scenario Engine", "Module", "Выполнение предопределенных аналитических сценариев")
@@ -125,7 +121,6 @@ C4Component
     ContainerDb(db, "Application Database", "Server Database", "Учетная запись, настройки, зашифрованные данные для входа и данные сессий")
 
     System_Ext(iiko, "iiko API", "Источник бизнес-данных")
-    System_Ext(email, "Email Service", "Отправка писем")
 
     Rel(api, auth, "Передает запросы аутентификации")
     Rel(api, dispatcher, "Передает пользовательские команды")
@@ -138,7 +133,6 @@ C4Component
     Rel(scenarios, iikoClient, "Запрашивает необходимые данные")
 
     Rel(iikoClient, iiko, "API-запросы и ответы")
-    Rel(emailClient, email, "Отправка сообщений")
 
     Rel(config, db, "Читает и сохраняет настройки")
     Rel(auth, db, "Работает с учетными данными и сессиями")
