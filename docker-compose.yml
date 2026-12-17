@@ -1,0 +1,14 @@
+services:
+  app:
+    build:
+      context: .
+    container_name: iiko_assistant
+    hostname: iiko_assistant
+    ports:
+      - 8080:8080
+    networks:
+      - iiko_assistant_net
+
+networks:
+  iiko_assistant_net:
+    driver: bridge
